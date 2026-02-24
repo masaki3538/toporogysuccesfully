@@ -1,0 +1,46 @@
+// Generate the mesh of the geometry.
+
+//NOTE: The boundadry label by remeshing is "10". Therefore, do not use 10 as boundary label.
+int[int] 		labs(4);		// labels on boundaries of squre: (bottom, right, top, left)
+int[int]		MeshNum(2);		// number of mesh: (x cordinate, y cordinate)
+real[int] 	Pos0(2),Pos1(2);	// Positions of diagonal points of squre: (x cordinate, y cordinate)
+
+
+mesh 		Shc1;				// Mesh of the squre 1
+labs		= [1,2,3,4];
+MeshNum 	= [100,22];
+Pos0		= [0.0,0.0];
+Pos1		= [1.0,0.5-0.06];		
+Shc1 		= square(MeshNum(0),MeshNum(1),[Pos0(0)+(Pos1(0)-Pos0(0))*x,Pos0(1)+(Pos1(1)-Pos0(1))*y],label=labs,flags=1,region=1);
+
+mesh 		Shc2;				// Mesh of the squre  2
+labs		= [5,6,7,8];
+MeshNum 	= [100,6];
+Pos0		= [0.0,0.5-0.06];
+Pos1		= [1.0,0.5+0.06];		
+Shc2 		= square(MeshNum(0),MeshNum(1),[Pos0(0)+(Pos1(0)-Pos0(0))*x,Pos0(1)+(Pos1(1)-Pos0(1))*y],label=labs,flags=1,region=1);
+
+mesh 		Shc3;				// Mesh of the squre  3
+labs		= [9,10,11,12];
+MeshNum 	= [100,22];
+Pos0		= [0.0,0.5+0.06];
+Pos1		= [1.0,1.0];	
+Shc3 		= square(MeshNum(0),MeshNum(1),[Pos0(0)+(Pos1(0)-Pos0(0))*x,Pos0(1)+(Pos1(1)-Pos0(1))*y],label=labs,flags=1,region=1);
+
+// combine the meshes
+mesh 		Sh=Shc1+Shc2+Shc3;
+
+// define Base Mesh
+mesh 		ShB=Sh;
+
+// define Boundary Label
+int[int] wall(3);     		wall    	= [4,8,12];			// 	fixed displacement
+int[int] traction(1);     	traction    = [6];				//	traction
+int[int] phiOne(1);     	phiOne    	= [6];				//  phi=1.0
+
+// save initial mesh
+if(Remesh){
+savemesh(Sh,"./SaveData/Sh_0.mesh");
+savemesh(Sh,"./Temp/LvSet.o.mesh");		// for generated mesh
+savemesh(ShB,"./Temp/LvSet.mesh");		// for base mesh
+}

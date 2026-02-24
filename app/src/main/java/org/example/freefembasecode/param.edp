@@ -1,0 +1,46 @@
+// Define the parameters for the optimization problem
+
+// General parameters
+int  Os;		Os 			= 0;						// 1: Mac, 0: Windows
+bool view;	  	view 		= true;						// true: use plot during optimization, false: do not use it
+bool SaveData;	SaveData	= true;					    // true: save state variables, false: save level set function only
+
+// Solid Mechanics
+real E;			E 			= 1.0;						// Young's modulus	
+real nu; 		nu 			= 0.3;						// Poisson's ratio
+real lambda;	lambda 		= nu*1./(1+nu)/(1-2.*nu);	// Lame coefficient
+real mu; 		mu 			= 1./2./(1+nu);				// Lame coefficient
+real A1;		A1 			= (-3.*(1-nu)/(2.*(1+nu)*(7-5.*nu)))*((1-14.*nu+15.*nu^2)*1./(1-2.*nu)^2);
+real A2;		A2 			= (15.*(1-nu)*1./(2.*(1+nu)*(7-5.*nu)));
+real matd;		matd 		= 1e-3;
+real matw;		matw		= 0.5;
+
+// Optimization
+int  MaxLoop;	MaxLoop 	= 100; 						// Maximal iteration number
+real epsOpt; 	epsOpt 		= 1.e-4;        			// Criteria for optimization
+int  FlagOpt;	FlagOpt 	= 0; 						// flag for check convergence  (zero fixed)
+int  FlagOptMax; FlagOptMax = 5; 						// convergence check
+bool adp;		adp 		= 0;            			// 1: use adaptive mesh, 0: do not use it	 
+
+// Remeshing
+bool Remesh;	Remesh 		= true; 					// true: using remeshing, false: not use it
+string Rehmin;	Rehmin  	= "1.0e-2";					// minimal mesh size
+string Rehmax;	Rehmax 		= "3.0e-2";					// maximal mesh size	
+
+// Volume Constraint
+real GvMax;		GvMax 		= 0.4;						// upper limit of the volume constraint
+int  GvLoop; 	GvLoop 		= 30;						// 
+real LagGvD;	
+real LagGvUp; 	LagGvUp 	= 0.5;						// coefficient for modification of the Lagrange multiplier
+real LagGvDown; LagGvDown	= 0.5;						// coefficient for modification of the Lagrange multiplier
+
+// Level Set Function
+real L;			L 			= 1.0;						// characteristic length
+real tau; 		tau 		= 1.0e-4;					// regularization paramter
+real CdF;		CdF 		= 0.7;						// normalization paramter for sensitivity
+real dt;		dt			= 0.5;						// initial time increment
+real dtMax;		dtMax 	 	= 0.7;						// maximum dt
+real dtMin;		dtMin 		= 0.5;						// minimum dt
+real dtUp;		dtUp 		= 1.1;						// coefficient of increment (>1.0)
+real dtDown;	dtDown 		= 0.8;						// coefficient of increment (<1.0)
+

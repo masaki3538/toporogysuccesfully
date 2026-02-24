@@ -1,0 +1,26 @@
+// Define the governing and adjoint equations for the solid mechanics problem.
+
+//-----------------------------------------------------------
+//  Solid Mechanics
+//-----------------------------------------------------------
+macro u [u1,u2] 														//	displacement vector
+macro tu [tu1,tu2] 														//	test function for displacement
+macro e(u) [dx(u[0]),dy(u[1]),(dx(u[1])+dy(u[0]))] 						// strain tensor
+macro D [[2.*mu+lambda,lambda,0],[lambda,2.*mu+lambda,0],[0,0,mu]] 		//elastic tensor
+macro A [[2.*A2+A1,A1,0],[A1,2.*A2+A1,0],[0,0,A2]] 						// for topoligical derivative
+macro g [0,-1.0] 														// traction vector
+macro Td1 (u,chiP) ((A*e(u))'*e(u)*E*chiP) 								//Topological derivative 1
+
+// define displacement
+VhV2 	u,tu;
+
+// governing equation
+problem gov(u,tu)
+		=int1d(Sh,traction)(g'*tu)
+		-int2d(Sh)((D*e(u))'*e(tu)*E*chiP)
+		+ on(wall,u1=0,u2=0);
+		
+//-----------------------------------------------------------
+//  Adjoint for Solid Mechanics
+//-----------------------------------------------------------
+// This problem is the self-adjoint problem of the governing equation.

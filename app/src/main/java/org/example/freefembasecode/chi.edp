@@ -1,0 +1,5 @@
+// Calculate the characteristic functions
+
+chi 	= (0.5+phi/matw*(15./16-phi^2/matw^2*(5./8-3./16*phi^2/matw^2)))*(phi>=-matw)*(phi<=matw)+1.*(phi>matw);
+chiP  	=  (1.-matd)*chi+matd;
+chiV  	= (0.5+phi*(15./16-phi^2*(5./8-3./16*phi^2)))*(phi>=-1.0)*(phi<=1.0)+1.*(phi>1.0);

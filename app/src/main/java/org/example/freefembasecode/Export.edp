@@ -1,0 +1,37 @@
+// Export data
+
+//-----------------------------------------------------------
+//  Display
+//-----------------------------------------------------------
+cout	<<"+++++++++++++++++++++++++++++++++++++++++++++++++++"<<endl;
+cout	<< "!!!	iter	ObjF	Gv "<<endl;
+cout	<< "!!!	"<<iter<<"	"<<obj<<"	"<<Gv<<endl;
+cout	<<"+++++++++++++++++++++++++++++++++++++++++++++++++++"<<endl;
+
+//-----------------------------------------------------------
+//  Add log file
+//-----------------------------------------------------------
+	{ofstream f("./SaveData/history.dat",append);
+	f << iter << " " << obj << " " << vol<< " " << Gv << " " << GvEx << "\n";}
+	
+//-----------------------------------------------------------
+//  Save nodal datas
+//-----------------------------------------------------------
+	// Save LSF data
+	{string FNiter	= iter;
+	ofstream LsfOut("./SaveData/_LSF_Iter_"+FNiter+".dat");
+	for (int itphi =0 ;itphi<ophi[].n ; itphi++){ 
+		LsfOut << ophi[][itphi] << endl;
+	}
+	};
+	if(SaveData){
+	// Save displacement data
+	{string FNiter	= iter;
+	ofstream U1Out("./SaveData/_U1_Iter_"+FNiter+".dat");
+	ofstream U2Out("./SaveData/_U2_Iter_"+FNiter+".dat");
+	for (int itU =0 ;itU<u1[].n ; itU++){ 
+		U1Out << u1[][itU] << endl;
+		U2Out << u2[][itU] << endl;
+	}
+	};
+	}// Save Data end

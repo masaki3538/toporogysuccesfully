@@ -1,0 +1,135 @@
+// Main Program
+// 2D Level-set based Topology Optimization Code
+
+//-----------------------------------------------------------
+//  Loading optional items
+//-----------------------------------------------------------
+load "medit" 	// for data save
+
+//-----------------------------------------------------------
+//  parameters
+//-----------------------------------------------------------
+include "param.edp"
+
+
+//-----------------------------------------------------------
+//  geometry and Mesh
+//-----------------------------------------------------------
+include "GeomMesh.edp"
+
+
+//-----------------------------------------------------------
+//  Define functional spaces
+//-----------------------------------------------------------
+// functional space for governing and djoint equation
+fespace VhS2(Sh,P2),		VhS1(Sh,P1),			VhS0(Sh,P0);
+fespace VhV2(Sh,[P2,P2]),	VhV1(Sh,[P1,P1]);
+
+// functional space for "Base" variables, such as the level set function 
+fespace VhSB2(ShB,P2),		VhSB1(ShB,P1),			VhSB0(ShB,P0);
+fespace VhVB2(ShB,[P2,P2]),	VhVB1(ShB,[P1,P1]);	
+
+
+//-----------------------------------------------------------
+//  Define Characteristic function
+//-----------------------------------------------------------
+VhS0 		chi;		//	chi: characteristic function
+VhS0 		chiP;		//	chiP: characteristic function with weak domain
+VhS0 		chiV;		//	chiV: characteristic function for volume computation
+
+//-----------------------------------------------------------
+//  Define Governing and Ajoint Equations
+//-----------------------------------------------------------
+include "GovAdjEqs.edp"
+
+
+//-----------------------------------------------------------
+//  Define the R.D. equation and Initialize the LSF
+//-----------------------------------------------------------
+include "LevSet.edp"
+
+
+//-----------------------------------------------------------
+//  Define objective functions and constraint functions
+//-----------------------------------------------------------
+include "DefObjConsts.edp"
+
+
+//-----------------------------------------------------------
+//  Set Log file
+//-----------------------------------------------------------
+ofstream f("./SaveData/history.dat");
+
+
+//	_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+//  Start Optimization Loop
+//	_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+for (int iter=0;iter<MaxLoop;iter++) {
+		
+	//-----------------------------------------------------------
+	//  Solve Governing Equations
+	//-----------------------------------------------------------
+	gov;
+	
+	//-----------------------------------------------------------
+	//  Solve Adjoint Equations
+	//-----------------------------------------------------------
+	
+
+	//-----------------------------------------------------------
+	//  Compute Objective and Constraint functions
+	//-----------------------------------------------------------
+	include "ComptObjConst.edp"
+	
+	//-----------------------------------------------------------
+	//  Export Data
+	//-----------------------------------------------------------
+	include "Export.edp"
+	
+	//-----------------------------------------------------------
+	//  Check Convergence
+	//-----------------------------------------------------------
+	include "CheckConvergence.edp"
+	
+	//-----------------------------------------------------------
+	//  Compute Lagrange Multipliers and several normalizers
+	//-----------------------------------------------------------
+	include "ComptLagNorm.edp"
+
+	
+	//-----------------------------------------------------------
+	//  Solve Level set function
+	//-----------------------------------------------------------
+	rde;
+	
+	//-----------------------------------------------------------
+	//  map LSF to "ophi"
+	//-----------------------------------------------------------
+	//  ophi is mapped to satisfy the upper and lower constraints.
+	ophi 	= phi*(phi<=1.0)*(phi>=-1.0)+1.*(phi>1.0)-1.*(phi<-1.0); 
+	
+	
+	//-----------------------------------------------------------
+	//  Remesh based on the updated Level set function
+	//-----------------------------------------------------------
+	if(Remesh){ include "ReMesh.edp" }
+	
+	
+	//-----------------------------------------------------------
+	//  Update Characteristic function based on the phi
+	//-----------------------------------------------------------
+	include "chi.edp"
+
+	//-----------------------------------------------------------
+	//  Plot
+	//-----------------------------------------------------------
+	if(view){ include "plot.edp" }
+	
+	plot(Sh,wait=0);
+
+	
+	
+	
+	
+}// End optimization loop
+

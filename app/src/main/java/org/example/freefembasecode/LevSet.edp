@@ -1,0 +1,30 @@
+// Defines the level set function and the reaction diffusion equation
+
+//-----------------------------------------------------------
+//  Define Level Set function
+//-----------------------------------------------------------
+VhSB1 		phi,testphi;			// level set function and its test function
+VhSB1 		ophi;					// ophi: previous level set function
+real 		AbsTd1; 				// absolute value of Td1
+real 		LagGv;					// Lagrange multimulier for volume constraint
+
+
+
+
+// Reaction Diffusion Equation
+problem rde(phi,testphi)
+				=int2d(ShB)((phi*testphi/dt)+(dx(phi)*dx(testphi)+dy(phi)*dy(testphi))*tau*L^2)
+				-int2d(ShB)((CdF*(Td1(u,chiP)/AbsTd1-LagGv)+ophi/dt)*testphi)
+				//+on(1,2,10,11,phi=-1)
+				+on(phiOne,phi=1);
+
+//-----------------------------------------------------------
+//  Initialize Level Sets
+//-----------------------------------------------------------
+phi 		= 1.0;			//	initialize level set function
+ophi 		= phi*(phi<=1.0)*(phi>=-1.0)+1.*(phi>1.0)-1.*(phi<-1.0); //  ophi is mapped to satisfy the upper and lower constraints.
+
+//-----------------------------------------------------------
+//  Compute characteristic function
+//-----------------------------------------------------------
+include "chi.edp"

@@ -1,0 +1,23 @@
+// Objective and constraint functions for the optimization problem
+
+//-----------------------------------------------------------
+//  Compute Objective function 
+//-----------------------------------------------------------
+objPre 		= obj;
+obj 		= int1d(Sh,6)(g'*u);
+	
+//-----------------------------------------------------------
+//  Compute Constraint function
+//-----------------------------------------------------------
+// compute volume
+vol 	 	= int2d(Sh)(chiV);
+
+// compute extended upper limit
+if (iter<GvLoop) {
+	GvMaxEx 	= volInit/volFDD-((volInit/volFDD-GvMax)/GvLoop)*iter;
+}else{
+	GvMaxEx 	= GvMax;
+}
+
+GvEx 		= vol/volFDD-GvMaxEx;								//extended volume constraint functional
+Gv 			= vol/volFDD-GvMax;									// volume constraint functional

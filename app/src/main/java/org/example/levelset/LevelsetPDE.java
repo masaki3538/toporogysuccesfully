@@ -10,7 +10,7 @@ public class LevelsetPDE {
     private static final int[] PRESERVED_BOUNDARIES = { 1, 3, 5, 9 };
 
     // 数式内を 'sol1' に統一するのだ
-    private static final String SOURCE_TERM = "(phi_old/root.dt) + 10.0 * root.CdF * (root.LagGv - withsol('sol1',comp1.TD1_local)/AbsTd1)";
+    private static final String SOURCE_TERM = "(phi_old/root.dt) + 10.0 * root.CdF * (withsol('sol1',comp1.TD1_local)/AbsTd1 - root.LagGv)";
     private static final String DIFFUSION_COEFF = "root.tau * root.L_param^2";
     private static final String ABSORPTION_TERM = "1/root.dt";
 
@@ -20,8 +20,11 @@ public class LevelsetPDE {
 
     // 【修正】setup() を廃止して、以下の2つに分けるのだ
     public void createInterface() {
-        var pde = model.component("comp1").physics().create(PHYSICS_TAG, "CoefficientFormPDE", "geom1");
-        pde.field("dimensionless").field(FIELD_NAME);
+        model.component("comp1").physics().create(PHYSICS_TAG, "CoefficientFormPDE", "geom1");
+        // フィールドリネームは行わず、COMSOLのデフォルト変数名をそのまま使用するのだ
+        // COMSOL 6.x では pde.field() の正しいキーが "u"/"dimensionless" のどちらでもない
+        // setupEquation() 内の数式は FIELD_NAME ("phi") を参照しているが、
+        // デフォルト名を確認するため一旦リネームなしで動作を確認するのだ
     }
 
     public void setupEquation() {

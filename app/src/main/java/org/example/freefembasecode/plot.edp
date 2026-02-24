@@ -1,0 +1,12 @@
+// Plot the solution
+
+if(Remesh){
+	// plots for remeshing case
+	//plot(Sh,cmm="Sh",fill=1,wait=false,WindowIndex=0);
+	plot(chi,cmm="chi",fill=1,wait=false,boundary=true,WindowIndex=0);
+	}else{
+	// plots for non-remeshing case
+	plot(ophi,cmm="ophi",fill=1,wait=false,boundary=false,WindowIndex=0);
+	}
+	
+	

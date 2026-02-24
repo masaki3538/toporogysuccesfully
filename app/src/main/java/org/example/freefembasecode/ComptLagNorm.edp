@@ -1,0 +1,21 @@
+// Compute Lagrange Multipliers and sensitivity normalizers
+	
+//-----------------------------------------------------------
+//  Compute Normarizers
+//-----------------------------------------------------------
+AbsTd1 = int2d(Sh)(abs(Td1(u,chiP)))/volFDD;
+
+
+//-----------------------------------------------------------
+//  Compute Lagrange Multiplier for volume constraint
+//-----------------------------------------------------------
+if(iter==0){
+	LagGv= int2d(Sh) (Td1(u,chiP))/volFDD;
+}
+
+if(GvEx<0){
+		LagGvD = -LagGvDown*abs((vol/volFDD-GvMaxEx)/GvMaxEx);
+}else{
+		LagGvD = LagGvUp*abs((vol/volFDD-GvMaxEx)/GvMaxEx);
+}
+LagGv = LagGv+LagGvD;

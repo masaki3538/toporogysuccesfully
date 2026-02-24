@@ -1,0 +1,22 @@
+// Define objective and constraint functions
+
+//-----------------------------------------------------------
+//  Define Objective function
+//-----------------------------------------------------------
+real obj;				                                        //objective function
+real objPre;			                                        //Previous objective function
+
+//-----------------------------------------------------------
+//  Define Constraint function: volume
+//-----------------------------------------------------------
+real volFDD;		volFDD 	= int2d(Sh)(1.); 					// volume of the fixed design domain
+real vol; 											 			// normalized volume	
+real volInit;													// initial normalized volume
+real Gv;														// constraint functional for volume constraint
+real GvEx;														// extended constraint functional for volume constraint
+real GvMaxEx;													// extended maximal constraint functional for volume constraint
+
+//compute initial volume
+volInit 	= int2d(Sh)(chiV);
+
+

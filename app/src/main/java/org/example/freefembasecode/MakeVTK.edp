@@ -1,0 +1,106 @@
+// Make vtk file for paraview visualization
+
+int StepNum = 99; //total step numver (defalt: maximal loop number)
+
+//-----------------------------------------------------------
+//  Loading optional items
+//-----------------------------------------------------------
+load "iovtk"   	// use vtk file for paraview
+load "medit" 	// for data save
+
+//-----------------------------------------------------------
+//  parameters
+//-----------------------------------------------------------
+include "param.edp"
+
+
+//-----------------------------------------------------------
+//  geometry and Mesh
+//-----------------------------------------------------------
+include "GeomMesh.edp"
+
+//-----------------------------------------------------------
+//  Define functional spaces
+//-----------------------------------------------------------
+// functional space for governing and djoint equation
+fespace VhS2(Sh,P2),		VhS1(Sh,P1),			VhS0(Sh,P0);
+fespace VhV2(Sh,[P2,P2]),	VhV1(Sh,[P1,P1]);
+
+// functional space for "Base" variables, such as the level set function 
+fespace VhSB2(ShB,P2),		VhSB1(ShB,P1),			VhSB0(ShB,P0);
+fespace VhVB2(ShB,[P2,P2]),	VhVB1(ShB,[P1,P1]);	
+
+
+//-----------------------------------------------------------
+//  Define Characteristic function
+//-----------------------------------------------------------
+VhS0 		chi;		//	chi: characteristic function
+VhS0 		chiP;		//	chiP: characteristic function with weak domain
+VhS0 		chiV;		//	chiV: characteristic function for volume computation
+
+	VhS2 	dis1,dis2;
+//-----------------------------------------------------------
+//  Define Governing and Ajoint Equations
+//-----------------------------------------------------------
+include "GovAdjEqs.edp"
+
+
+//-----------------------------------------------------------
+//  Define the R.D. equation and Initialize the LSF
+//-----------------------------------------------------------
+include "LevSet.edp"
+
+
+
+for (int iter=0;iter<=StepNum;iter++) {
+
+{
+	string FNiter	= iter;
+//-----------------------------------------------------------
+//  Load Level set function
+//-----------------------------------------------------------
+
+	ifstream LsfOut("./SaveData/_LSF_Iter_"+FNiter+".dat");
+		for (int itphi =0 ;itphi<ophi[].n ; itphi++){ 
+			LsfOut >> ophi[][itphi];
+		}// for end
+
+
+
+
+if(SaveData){
+//-----------------------------------------------------------
+//  Load Displacement data
+//-----------------------------------------------------------
+if(Remesh){
+	Sh 	= readmesh("./SaveData/Sh_"+FNiter+".mesh");
+	u 	= [0,0]; //to change the FEspace and mesh associated with u
+	}
+	ifstream U1Out("./SaveData/_U1_Iter_"+FNiter+".dat");
+	ifstream U2Out("./SaveData/_U2_Iter_"+FNiter+".dat");
+			for (int itU =0 ;itU<u1[].n ; itU++){ 
+				U1Out >> u1[][itU];
+				U2Out >> u2[][itU];
+			}
+}//end Load displacement
+
+
+
+//-----------------------------------------------------------
+//  Save VTK file
+//-----------------------------------------------------------
+if(Remesh){
+	savevtk("./SaveVTK/DataLSF"+iter+".vtk",ShB,ophi,dataname="LevelSets");
+	if(SaveData){
+	savevtk("./SaveVTK/DataDisp"+iter+".vtk",Sh,[u[0],u[1],0],dataname="Displasement");
+	}
+}else{
+if(SaveData){
+		savevtk("./SaveVTK/Data"+iter+".vtk",ShB,[u[0],u[1],0],ophi,dataname="Displacement");
+	}else{
+		savevtk("./SaveVTK/Data"+iter+".vtk",ShB,ophi,dataname="LevelSets");
+	}
+}
+
+};//
+}// loop end	

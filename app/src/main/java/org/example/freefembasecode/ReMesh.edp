@@ -1,0 +1,30 @@
+// ReMeshing by using the "mmg2d"
+
+//-----------------------------------------------------------
+//  Generate new mesh by using the "mmg2d"
+//-----------------------------------------------------------
+//save level set function for generating meshs
+savesol("./Temp/LvSet.sol",ShB,ophi,order=1);
+
+// 		-hmax	: maximal mesh size
+// 		-hmin	: minimal mesh size
+// 		-ls 	: iso level for re-meshing (defalt: zero)
+if(Os==1){
+	exec("./mmg2d_O3 ./Temp/LvSet.mesh -sol ./Temp/LvSet.sol -ls -nr -hmax "+Rehmax+" -hmin "+Rehmin);
+}else{
+	exec("mmg2d_O3 ./Temp/LvSet.mesh -sol ./Temp/LvSet.sol -ls -nr -hmax "+Rehmax+" -hmin "+Rehmin);
+}
+
+//-----------------------------------------------------------
+//  Read mesh from gerated mesh
+//		: name of the genrated mesh is ***.o.mesh
+//		: Thefore, the mesh is repreced by the new mesh.
+//-----------------------------------------------------------
+Sh = readmesh("./Temp/LvSet.o.mesh");
+
+//-----------------------------------------------------------
+//  Save Gererated mesh
+//-----------------------------------------------------------
+{string FNiter	= iter+1;
+	savemesh(Sh,"./SaveData/Sh_"+FNiter+".mesh");
+}

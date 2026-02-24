@@ -1,0 +1,10 @@
+// Checking the convergence of the optimization
+
+if (abs(obj-objPre)<epsOpt*abs(objPre) && iter>GvLoop && Gv<=0) {
+		FlagOpt++;
+		if(FlagOpt>FlagOptMax){
+			break;
+		}
+	}else{
+		FlagOpt = 0;
+	}
